@@ -136,3 +136,22 @@ foreach (var section in sections)
     Console.WriteLine($"{section.sectionName}  {section.courseName} (capacity {section.capacity})");
 
 #endregion
+
+#region 04-HR MANAGER
+
+var mostSeniorInstructors =
+    db.InstructorList
+    .Where(instructor => instructor.Department.Code == "SE")
+    .OrderBy(instrutor => instrutor.HireDate)
+    .Take(5)
+    .Select(instrutor => new
+    {
+        HireDate = instrutor.HireDate,
+        FullName = $"{instrutor.User.FirstName} {instrutor.User.LastName}",
+        AcademicTitle = instrutor.AcademicTitle
+    });
+
+
+foreach (var instrutor in mostSeniorInstructors)
+    Console.WriteLine($"{instrutor.HireDate.ToString("yyyy-MM-dd")} {instrutor.FullName}, {instrutor.AcademicTitle}");
+#endregion
