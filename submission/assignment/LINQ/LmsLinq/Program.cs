@@ -119,3 +119,20 @@ Console.WriteLine(
 
 #endregion
 
+#region 03-REGISTRAR
+
+var sections = 
+    db.SectionList
+    .Where(section => section.Term.TermCode == "2026-SPRING" && !section.Enrollments.Any())
+    .Select(section => new
+    {
+        sectionName = section.SectionCode,
+        courseName = section.Course.Title,
+        capacity = section.Capacity
+    });
+
+
+foreach (var section in sections)
+    Console.WriteLine($"{section.sectionName}  {section.courseName} (capacity {section.capacity})");
+
+#endregion
