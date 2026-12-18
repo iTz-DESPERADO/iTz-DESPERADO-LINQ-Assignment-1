@@ -55,8 +55,67 @@ var studentSuccessOfficerQuery =
 foreach (var student in studentSuccessOfficerQuery)
 {
     Console.WriteLine($"{student.StudentNumber}  {student.FullName}  last login: {student.LastLogin}");
-} 
+}
 #endregion
 
+#region 02-COURSE DESIGNER
 
+//Method
+
+var methodResult = db.CourseList
+    .Where(course => course.Code == "CS101")
+    .SelectMany(course => course.Modules)
+    .OrderBy(module => module.SortOrder)
+    .Take(1)
+    .SelectMany(module => module.Lessons)
+    .OrderBy(lesson => lesson.SortOrder)
+    .Select(lesson => new
+    {
+        lesson.Title,
+        lesson.EstimatedMinutes
+    })
+    .ToList();
+
+int number = 1;
+
+foreach (var lesson in methodResult)
+{
+    Console.WriteLine(
+        $"{number++}. {lesson.Title} ({lesson.EstimatedMinutes} min)");
+}
+
+Console.WriteLine(
+    $"Total Minutes: {methodResult.Sum(lesson => lesson.EstimatedMinutes)} min");
+
+//Query
+
+var firstModule =
+    (from course in db.CourseList
+     where course.Code == "CS101"
+     from module in course.Modules
+     orderby module.SortOrder
+     select module).Take(1);
+
+var queryResult =
+    (from module in firstModule
+     from lesson in module.Lessons
+     orderby lesson.SortOrder
+     select new
+     {
+         lesson.Title,
+         lesson.EstimatedMinutes
+     }).ToList();
+
+number = 1;
+
+foreach (var lesson in queryResult)
+{
+    Console.WriteLine(
+        $"{number++}. {lesson.Title} ({lesson.EstimatedMinutes} min)");
+}
+
+Console.WriteLine(
+    $"Total Minutes: {queryResult.Sum(lesson => lesson.EstimatedMinutes)} min");
+
+#endregion
 
