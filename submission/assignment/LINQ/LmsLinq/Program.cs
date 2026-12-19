@@ -250,4 +250,23 @@ foreach (var method in eachPaymentMethod)
 
 #endregion
 
+#region 08-DEPARTMENT SCHEDULER
+
+var instructorNoSections = db.InstructorList
+    .Where(instructor => !instructor.SectionAssignments
+        .Any(assignment =>
+            assignment.Section.Term.TermCode == "2026-SPRING"))
+    .Select(instructor => new
+    {
+        instructor.Department.Code,
+        FullName = instructor.User.FirstName + " " +
+                   instructor.User.LastName,
+        instructor.AcademicTitle
+    });
+
+foreach (var instructor in instructorNoSections)
+    Console.WriteLine($"{instructor.Code} {instructor.FullName} ({instructor.AcademicTitle})");
+
+#endregion
+
 public record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
