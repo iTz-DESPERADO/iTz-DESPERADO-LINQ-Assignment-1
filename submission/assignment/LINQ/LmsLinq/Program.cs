@@ -1,6 +1,4 @@
-﻿using LmsLinq;
-using LmsLinq.Data;
-using LmsLinq.Models;
+﻿using LmsLinq.Data;
 
 // Pure C# (.NET 10) in-memory LMS — practice LINQ against real-shaped data.
 var db = LmsDb.CreateSeeded(seed: 42);
@@ -121,7 +119,7 @@ Console.WriteLine(
 
 #region 03-REGISTRAR
 
-var sections = 
+var sections =
     db.SectionList
     .Where(section => section.Term.TermCode == "2026-SPRING" && !section.Enrollments.Any())
     .Select(section => new
@@ -232,6 +230,24 @@ foreach (var section in instructorDashboard)
 
 #endregion
 
+#region 07-CFO
 
+var eachPaymentMethod =
+    db.PaymentMethodList
+    .Select(method => new
+    {
+        method.Name,
+        TotalAmount = method.Payments.Sum(payment => payment.Amount),
+        Largest = method.Payments.Any() ? method.Payments.Max(payment => payment.Amount) : 0
+    }).OrderByDescending(result => result.TotalAmount);
+
+foreach (var method in eachPaymentMethod)
+{
+    Console.WriteLine(
+        $"{method.Name} {method.TotalAmount:N0} EGP " +
+        $"largest {method.Largest:N0}");
+}
+
+#endregion
 
 public record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
