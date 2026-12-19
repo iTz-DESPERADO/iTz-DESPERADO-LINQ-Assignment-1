@@ -183,7 +183,55 @@ var studentOpenWeek = db.StudentList
 foreach (var openweek in studentOpenWeek)
     Console.WriteLine($"{openweek.FirstCharDay} {openweek.StartTime.ToString("hh:mm")}-{openweek.EndTime.ToString("hh:mm")}  {openweek.CourseCode} {openweek.CourseName} @ {openweek.RoomLocation}");
 
+#endregion
 
-record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
+#region 06-INSTRUCTOR DASHBOARD
+
+var today = new DateTime(2026, 3, 15);
+
+var instructorDashboard = db.InstructorList
+    .Where(instructor =>
+        instructor.EmployeeNumber == "EMP-2015-1000")
+    .SelectMany(instructor => instructor.SectionAssignments)
+    .Where(assignment =>
+        assignment.AssignedAtUtc.Date <= today.Date &&
+        assignment.Section.Term.TermCode == "2026-SPRING")
+    .Select(assignment => assignment.Section)
+    .Select(section => new
+    {
+        section.SectionCode,
+        section.Capacity,
+
+        Enrolled = section.Enrollments
+            .Count(enroll => enroll.EnrollmentStatusId == 1),
+
+        Waitlist = section.Enrollments
+            .Count(enroll => enroll.WaitlistPosition > 0)
+    })
+    .Select(section => new
+    {
+        section.SectionCode,
+        section.Capacity,
+        section.Enrolled,
+        section.Waitlist,
+
+        FillPercentage = section.Capacity == 0
+            ? 0
+            : section.Enrolled * 100.0 / section.Capacity
+    })
+    .OrderByDescending(section => section.FillPercentage);
+
+foreach (var section in instructorDashboard)
+{
+    Console.WriteLine(
+        $"{section.SectionCode} " +
+        $"{section.Enrolled}/{section.Capacity} " +
+        $"({section.FillPercentage:F0}%) " +
+        $"waitlist {section.Waitlist}");
+}
 
 #endregion
+
+
+
+public record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
