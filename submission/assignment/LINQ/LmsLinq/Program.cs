@@ -155,3 +155,35 @@ var mostSeniorInstructors =
 foreach (var instrutor in mostSeniorInstructors)
     Console.WriteLine($"{instrutor.HireDate.ToString("yyyy-MM-dd")} {instrutor.FullName}, {instrutor.AcademicTitle}");
 #endregion
+
+#region 05-STUDENT APP
+
+var studentOpenWeek = db.StudentList
+    .Where(student =>
+        student.StudentNumber == "S202500108")
+    .SelectMany(student => student.Enrollments)
+    .Where(enroll =>
+        enroll.EnrollmentStatusId == 1 &&
+        enroll.Section.Term.TermCode == "2026-SPRING")
+    .SelectMany(
+        enroll => enroll.Section.MeetingSlots,
+        (enroll, meeting) => new OpenWeekResponse(
+            meeting.DayCode,
+            meeting.StartTime,
+            meeting.EndTime,
+            enroll.Section.Course.Code,
+            enroll.Section.Course.Title,
+            enroll.Section.Location
+        ))
+    .OrderBy(meeting => Array.IndexOf(
+        new[] { 'S', 'M', 'T', 'W', 'R', 'F' },
+        meeting.FirstCharDay))
+    .ThenBy(meeting => meeting.StartTime);
+
+foreach (var openweek in studentOpenWeek)
+    Console.WriteLine($"{openweek.FirstCharDay} {openweek.StartTime.ToString("hh:mm")}-{openweek.EndTime.ToString("hh:mm")}  {openweek.CourseCode} {openweek.CourseName} @ {openweek.RoomLocation}");
+
+
+record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
+
+#endregion
