@@ -1,4 +1,5 @@
 ﻿using LmsLinq.Data;
+using LmsLinq.Models;
 
 // Pure C# (.NET 10) in-memory LMS — practice LINQ against real-shaped data.
 var db = LmsDb.CreateSeeded(seed: 42);
@@ -268,5 +269,38 @@ foreach (var instructor in instructorNoSections)
     Console.WriteLine($"{instructor.Code} {instructor.FullName} ({instructor.AcademicTitle})");
 
 #endregion
+
+#region 09-SEARCH PAGE
+
+var courses = db.CourseList
+    .Where(course => course.Title.Contains(
+        "data", StringComparison.OrdinalIgnoreCase));
+
+var programs = db.ProgramList
+    .Where(program => program.Name.Contains(
+        "data", StringComparison.OrdinalIgnoreCase));
+
+var departments = db.DepartmentList
+    .Where(department => department.Name.Contains(
+        "data", StringComparison.OrdinalIgnoreCase));
+
+var searchResults = courses.Cast<object>()
+    .Concat(programs.Cast<object>())
+    .Concat(departments.Cast<object>());
+
+
+var coursesTab = searchResults.OfType<Course>();
+
+Console.WriteLine(
+    $"{searchResults.Count()} results; Courses tab:");
+
+foreach (var course in coursesTab)
+{
+    Console.WriteLine(
+        $"{course.Code} {course.Title}");
+}
+
+#endregion
+
 
 public record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
