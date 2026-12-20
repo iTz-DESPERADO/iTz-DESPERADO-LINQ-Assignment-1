@@ -375,7 +375,7 @@ var unpaidInvoices = db.InvoiceList
     .Chunk(100);
 
 foreach (var batch in unpaidInvoices)
-    Console.WriteLine($"batch of {batch.Length}: " +$"{batch.First()} .. {batch.Last()}");
+    Console.WriteLine($"batch of {batch.Length}: " + $"{batch.First()} .. {batch.Last()}");
 
 
 #endregion
@@ -480,7 +480,33 @@ var award = db.EnrollmentList
     });
 
 foreach (var student in award)
-   Console.WriteLine($"{student.StudentNumber} {student.Code} ({student.Count} sessions)");
+    Console.WriteLine($"{student.StudentNumber} {student.Code} ({student.Count} sessions)");
+
+#endregion
+
+#region 17-STUDENT SUCCESS OFFICER
+
+var risky =
+    db.StudentList
+    .Where(student => student.CurrentGpa < 2.0m && student.Enrollments.Any(enroll => enroll.Section.Term.TermCode == "2026-SPRING" &&
+            enroll.EnrollmentStatusId == 1) && student.Invoices.Any(invoice => invoice.TotalAmount > invoice.PaidAmount))
+    .Select(student => new
+    {
+        student.StudentNumber,
+        student.CurrentGpa,
+
+        Owes = student.Invoices
+            .Where(invoice =>
+                invoice.TotalAmount > invoice.PaidAmount)
+            .Sum(invoice =>
+                invoice.TotalAmount - invoice.PaidAmount)
+    })
+    .OrderBy(result => result.CurrentGpa)
+    .ThenByDescending(result => result.Owes);
+
+foreach (var student in risky)
+    Console.WriteLine($"{student.StudentNumber} GPA {student.CurrentGpa}  owes {student.Owes}");
+
 
 #endregion
 public record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
