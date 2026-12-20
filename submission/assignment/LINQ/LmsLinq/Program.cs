@@ -578,4 +578,31 @@ Console.WriteLine($"Last term: {lastTerm ?? "N/A"}");
 
 
 #endregion
+
+#region 20-REGISTRAR
+
+var extraSections =
+    db.SectionList
+    .Where(section =>
+        section.Term.TermCode == "2026-SPRING")
+    .GroupBy(section => section.Course.Code)
+    .Where(group =>
+        group.All(section =>
+            section.Capacity > 0 &&
+            section.Enrollments.Count(enroll =>
+                enroll.EnrollmentStatusId == 1)
+                >= section.Capacity * 0.8m)
+
+        && group.Any(section =>
+            section.Enrollments.Any(enroll =>
+                enroll.EnrollmentStatusId == 4)))
+    .Select(group => new
+    {
+        Code = group.Key,
+        Sections = group.Count()
+    });
+
+foreach (var course in extraSections)
+    Console.WriteLine($"{course.Code}: {course.Sections} sections");
+#endregion
 public record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
