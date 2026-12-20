@@ -302,5 +302,26 @@ foreach (var course in coursesTab)
 
 #endregion
 
+#region 10-REGISTRAR
+
+var sectionFreeSeats = db.SectionList
+    .Where(section => section.Term.TermCode == "2026-SPRING" && section.Capacity > section.Enrollments
+            .Count(enroll => enroll.EnrollmentStatusId == 1))
+    .Select(section => new
+    {
+        section.SectionCode,
+
+        NextStudent = section.Enrollments
+            .Where(enroll => enroll.EnrollmentStatusId == 4)
+            .OrderBy(enroll => enroll.WaitlistPosition)
+            .Select(enroll => enroll.Student.StudentNumber)
+            .FirstOrDefault()
+    })
+    .Where(section => section.NextStudent is not null);
+
+foreach (var section in sectionFreeSeats)
+    Console.WriteLine($"{section.SectionCode}: promote {section.NextStudent} (waitlist #1)");
+#endregion
+
 
 public record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
