@@ -364,4 +364,20 @@ foreach (var item in invoice.Lines)
 Console.WriteLine($"Total {invoice.TotalAmount}  Paid {invoice.PaidAmount} Remaining {invoice.Remaining}");
 
 #endregion
+
+#region 13-FINANCE AUTOMATION
+
+var unpaidInvoices = db.InvoiceList
+    .Where(invoice => invoice.TotalAmount > invoice.PaidAmount)
+    .Select(invoice => invoice.Student.User.Email)
+    .Distinct()
+    .OrderBy(email => email)
+    .Chunk(100);
+
+foreach (var batch in unpaidInvoices)
+    Console.WriteLine($"batch of {batch.Length}: " +$"{batch.First()} .. {batch.Last()}");
+
+
+#endregion
+
 public record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
