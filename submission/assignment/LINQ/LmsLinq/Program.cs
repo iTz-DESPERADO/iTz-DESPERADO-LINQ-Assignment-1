@@ -509,4 +509,27 @@ foreach (var student in risky)
 
 
 #endregion
+
+#region 18-VICE PRESIDENT
+
+var hardestCourses = db.EnrollmentList
+    .Where(enroll =>
+        enroll.Section?.Term?.TermCode == "2025-SPRING" &&
+        enroll.Section?.Course != null &&
+        enroll.FinalScore.HasValue)
+    .GroupBy(enroll => enroll.Section.Course.Code)
+    .Select(group => new
+    {
+        Code = group.Key,
+        Avg = group.Average(enroll => enroll.FinalScore),
+        Min = group.Min(enroll => enroll.FinalScore),
+        Max = group.Max(enroll => enroll.FinalScore)
+    })
+    .OrderBy(result => result.Avg)
+    .Take(5);
+
+foreach (var course in hardestCourses)
+    Console.WriteLine($"{course.Code} avg {course.Avg:F2} " + $"min {course.Min:F2} max {course.Max:F2}");
+
+#endregion
 public record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
