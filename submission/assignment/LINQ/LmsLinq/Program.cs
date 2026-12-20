@@ -532,4 +532,50 @@ foreach (var course in hardestCourses)
     Console.WriteLine($"{course.Code} avg {course.Avg:F2} " + $"min {course.Min:F2} max {course.Max:F2}");
 
 #endregion
+
+#region 19-STUDENT PORTAL
+
+var transcript = db.StudentList
+    .Where(student => student.StudentNumber == "S202300178")
+    .SelectMany(student => student.Enrollments)
+    .Where(enroll =>
+        enroll.FinalScore.HasValue &&
+        enroll.FinalGrade != null &&
+        enroll.Section?.Course != null &&
+        enroll.Section.Term != null)
+    .Select(enroll => new
+    {
+        enroll.Section.Term.TermCode,
+        enroll.Section.Term.StartDate,
+        enroll.Section.Course.Code,
+        enroll.FinalGrade,
+        enroll.FinalScore,
+        enroll.Section.Course.CreditHours,
+        enroll.Section.Course.PassingScore
+    })
+    .OrderBy(result => result.StartDate)
+    .ThenBy(result => result.Code)
+    .ToList();
+
+foreach (var course in transcript)
+{
+    Console.WriteLine(
+        $"{course.TermCode} {course.Code} " +
+        $"{course.FinalGrade} {course.CreditHours}h");
+}
+
+var creditsEarned = transcript
+    .Where(course => course.FinalScore >= course.PassingScore)
+    .Sum(course => course.CreditHours);
+
+var lastTerm = transcript
+    .OrderByDescending(course => course.StartDate)
+    .Select(course => course.TermCode)
+    .FirstOrDefault();
+
+Console.WriteLine($"Credits earned: {creditsEarned}");
+Console.WriteLine($"Last term: {lastTerm ?? "N/A"}");
+
+
+#endregion
 public record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
