@@ -380,4 +380,65 @@ foreach (var batch in unpaidInvoices)
 
 #endregion
 
+#region 14-ACADEMIC ADVISOR
+
+var result = db.StudentList
+    .Where(student =>
+        student.StudentNumber == "S202400059")
+
+    .SelectMany(
+        student => student.Memberships,
+        (student, membership) => new
+        {
+            Student = student,
+            Program = membership.Program
+        })
+
+    .Select(result => new
+    {
+        ProgramCode = result.Program.Code,
+
+        PassedCourses = result.Student.Enrollments
+            .Where(enroll =>
+                enroll.FinalScore >=
+                enroll.Section.Course.PassingScore)
+            .Select(enroll => enroll.Section.CourseId)
+            .Distinct()
+            .Count(),
+
+        AvailableCourses = result.Program.ProgramCourses
+            .Select(programCourse => programCourse.Course)
+
+            .Where(course => !result.Student.Enrollments
+                .Any(enroll =>
+                    enroll.Section.CourseId == course.Id &&
+                    enroll.FinalScore >= course.PassingScore))
+
+            .Where(course => course.Prerequisites
+                .All(prerequisite => result.Student.Enrollments
+                    .Any(enroll =>
+                        enroll.Section.CourseId ==
+                            prerequisite.PrerequisiteCourseId &&
+                        enroll.FinalScore >=
+                            enroll.Section.Course.PassingScore &&
+                        enroll.FinalScore >=
+                            prerequisite.MinimumGradePercent)))
+
+            .OrderBy(course => course.Code)
+            .Select(course => course.Code)
+    })
+    .FirstOrDefault();
+
+if (result is not null)
+{
+    Console.WriteLine(
+        $"{result.ProgramCode}, passed " +
+        $"{result.PassedCourses} courses");
+
+    Console.WriteLine(
+        string.Join(", ", result.AvailableCourses));
+}
+
+
+#endregion
 public record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
