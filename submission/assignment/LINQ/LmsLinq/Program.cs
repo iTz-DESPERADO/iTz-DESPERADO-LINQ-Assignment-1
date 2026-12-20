@@ -460,4 +460,27 @@ foreach (var student in minStudentsGrades)
     Console.WriteLine($"{student.StudentNumber} {student.CurrentGpa:F2} {student.Code}");
 
 #endregion
+
+#region 16-DEAN
+
+var award = db.EnrollmentList
+    .Where(enroll =>
+        enroll.Section?.Term?.TermCode == "2025-SPRING" &&
+        enroll.AttendanceRecords.Any() &&
+        enroll.AttendanceRecords.Count ==
+            enroll.Section.AttendanceSessions.Count &&
+        enroll.AttendanceRecords.All(record =>
+            record.AttendanceStatus?.CountsAsPresent == true &&
+            record.MinutesLate == 0))
+    .Select(enroll => new
+    {
+        StudentNumber = enroll.Student?.StudentNumber,
+        Code = enroll.Section?.Course?.Code,
+        enroll.AttendanceRecords.Count
+    });
+
+foreach (var student in award)
+   Console.WriteLine($"{student.StudentNumber} {student.Code} ({student.Count} sessions)");
+
+#endregion
 public record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
