@@ -344,5 +344,24 @@ var rosterPage = db.SectionList
 Console.WriteLine(string.Join("| ", rosterPage.Select(page => page.FullName)));
 #endregion
 
+#region 12-STUDENT ACCOUNTS
+var invoice =
+    db.InvoiceList
+    .Where(invoice => invoice.InvoiceNumber == "INV-2026-SPRING-S202100014")
+    .Select(
+        invoice => new
+        {
+            invoice.TotalAmount,
+            invoice.PaidAmount,
+            Remaining = invoice.TotalAmount - invoice.PaidAmount,
+            Lines = invoice.Items.Select(item => new { item.Description, item.LineAmount })
 
+        }).First();
+
+foreach (var item in invoice.Lines)
+    Console.WriteLine($"{item.Description}       {item.LineAmount}");
+
+Console.WriteLine($"Total {invoice.TotalAmount}  Paid {invoice.PaidAmount} Remaining {invoice.Remaining}");
+
+#endregion
 public record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
