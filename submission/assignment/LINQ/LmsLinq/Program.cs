@@ -323,5 +323,26 @@ foreach (var section in sectionFreeSeats)
     Console.WriteLine($"{section.SectionCode}: promote {section.NextStudent} (waitlist #1)");
 #endregion
 
+#region 11-CLASS ROSTER
+int pageNumber = 2;
+int pageSize = 10;
+
+var rosterPage = db.SectionList
+    .Where(section => section.SectionCode == "CS101-T6-S1")
+    .SelectMany(section => section.Enrollments)
+    .Where(enroll => enroll.EnrollmentStatusId == 1)
+    .OrderBy(enroll => enroll.Student.User.LastName)
+    .ThenBy(enroll => enroll.Student.User.FirstName)
+    .Skip((pageNumber - 1) * pageSize)
+    .Take(pageSize)
+    .Select(enroll => new
+    {
+        FullName = enroll.Student.User.LastName + ", " +
+                   enroll.Student.User.FirstName
+    });
+
+Console.WriteLine(string.Join("| ", rosterPage.Select(page => page.FullName)));
+#endregion
+
 
 public record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
