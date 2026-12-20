@@ -441,4 +441,23 @@ if (result is not null)
 
 
 #endregion
+
+#region 15-ACADEMIC ADVISOR
+
+var minStudentsGrades =
+    db.StudentList
+    .Where(student => student.CurrentGpa < 2.0m)
+    .SelectMany(student => student.Enrollments)
+    .Where(enroll => enroll.EnrollmentStatusId == 1 && enroll.Section.Term.TermCode == "2026-SPRING" && enroll.AttendanceRecords.Any(record => record.AttendanceStatusId == 2))
+    .Select(result => new
+    {
+        result.Student.StudentNumber,
+        result.Student.CurrentGpa,
+        result.Section.Course.Code
+    });
+
+foreach (var student in minStudentsGrades)
+    Console.WriteLine($"{student.StudentNumber} {student.CurrentGpa:F2} {student.Code}");
+
+#endregion
 public record OpenWeekResponse(char FirstCharDay, TimeOnly StartTime, TimeOnly EndTime, string CourseCode, string CourseName, string? RoomLocation);
